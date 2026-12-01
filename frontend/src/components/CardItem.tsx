@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { mutate } from "swr";
-import Swal from "sweetalert2";
-import { showError, showSuccess } from "../lib/toast";
+import { toast } from "sonner";
 import { deleteCard, updateCard } from "../api/cards";
 import type { Card, CardInput } from "../types";
 import { CardForm } from "./CardForm";
@@ -10,13 +9,14 @@ import { Modal } from "./Modal";
 
 export function CardItem({ card }: { card: Card }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   // Save new text (from the edit form), keep "known" as it is
   async function handleEdit(input: CardInput) {
     await updateCard(card.id, { ...input, known: card.known });
     setIsEditing(false);
     mutate("/api/cards");
-    showSuccess("Card saved");
+    toast.success("Card saved");
   }
 
   // The checkbox: send the current text together with the new "known"
@@ -29,31 +29,23 @@ export function CardItem({ card }: { card: Card }) {
         known: !card.known,
       });
       mutate("/api/cards");
-      showSuccess(card.known ? "Marked as not known" : "Marked as known");
+      toast.success(card.known ? "Marked as not known" : "Marked as known");
     } catch (err) {
-      showError((err as Error).message);
+      toast.error((err as Error).message);
+      mutate("/api/cards"); // reload, e.g. if the card was deleted somewhere else
     }
   }
 
+  // Runs when the user clicks "Delete" in the confirmation modal
   async function handleDelete() {
-    // Ask first. Swal.fire waits until the user clicks a button.
-    const result = await Swal.fire({
-      title: "Delete this card?",
-      text: "You can't undo this.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Delete",
-      cancelButtonText: "Cancel",
-      confirmButtonColor: "#dc2626", // red
-    });
-    if (!result.isConfirmed) return;
-
+    setIsConfirmingDelete(false);
     try {
       await deleteCard(card.id);
       mutate("/api/cards");
-      showSuccess("Card deleted");
+      toast.success("Card deleted");
     } catch (err) {
-      showError((err as Error).message);
+      toast.error((err as Error).message);
+      mutate("/api/cards"); // reload, e.g. if the card was deleted somewhere else
     }
   }
 
@@ -83,7 +75,7 @@ export function CardItem({ card }: { card: Card }) {
             <PencilIcon />
           </button>
           <button
-            onClick={handleDelete}
+            onClick={() => setIsConfirmingDelete(true)}
             aria-label="Delete card"
             title="Delete"
             className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
@@ -115,6 +107,31 @@ export function CardItem({ card }: { card: Card }) {
             onSubmit={handleEdit}
             onCancel={() => setIsEditing(false)}
           />
+        </Modal>
+      )}
+
+      {isConfirmingDelete && (
+        <Modal onClose={() => setIsConfirmingDelete(false)}>
+          <div className="rounded-xl bg-white p-6 shadow-lg">
+            <h2 className="text-lg font-semibold text-slate-900">
+              Delete this card?
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">You can't undo this.</p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                onClick={() => setIsConfirmingDelete(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
     </li>
