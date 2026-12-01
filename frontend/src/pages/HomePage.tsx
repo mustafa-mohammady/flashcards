@@ -40,7 +40,7 @@ export function HomePage() {
         <Modal onClose={() => setIsCreating(false)}>
           <CardForm
             title="Create a card"
-            submitLabel="Create card"
+            submitLabel="Save"
             onSubmit={handleCreate}
             onCancel={() => setIsCreating(false)}
           />
