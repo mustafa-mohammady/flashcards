@@ -75,3 +75,17 @@ The login routes (`/api/auth/...`: GitHub login, callback, logout) come from Bet
 cd backend && npm test
 cd frontend && npm test
 ```
+
+### End-to-end test (Playwright)
+
+A real browser (your installed Google Chrome) goes through the main flow: add a card, mark it as known, delete it.
+
+1. Copy `frontend/.env.e2e.example` to `frontend/.env.e2e` and use the same `MONGODB_URI` and `BETTER_AUTH_SECRET` as in `backend/.env`.
+2. Run:
+
+```bash
+cd frontend && npm run test:e2e
+```
+
+Playwright starts the backend and the frontend if they are not running yet. The test needs a logged-in user, but it does not use the GitHub login: `e2e/global-setup.ts` creates a test user and a session with Better Auth and gives the browser the session cookie. This exists only in the test setup, not in the app. `e2e/global-teardown.ts` deletes the test user and their cards afterwards.
+

@@ -7,7 +7,6 @@ import { Header } from "../components/Header";
 import type { Card } from "../types";
 
 export function PracticePage() {
-  // The same data as the card list, no new API route
   const { data: cards, error, isLoading } = useSWR("/api/cards", fetchCards);
 
   return (
