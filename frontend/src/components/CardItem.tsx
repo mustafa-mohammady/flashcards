@@ -84,11 +84,19 @@ export function CardItem({ card }: { card: Card }) {
         </div>
       </div>
 
-      <label className="mt-3 flex w-fit items-center gap-2 text-sm text-slate-700">
+      {/* Still a real checkbox, styled as a pill that turns green when known */}
+      <label
+        className={`mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium transition ${
+          card.known
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+        }`}
+      >
         <input
           type="checkbox"
           checked={card.known}
           onChange={handleToggleKnown}
+          className="size-4 cursor-pointer accent-emerald-600"
         />
         Known
       </label>
