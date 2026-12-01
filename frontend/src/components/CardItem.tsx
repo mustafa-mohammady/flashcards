@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { mutate } from "swr";
 import Swal from "sweetalert2";
+import { showError, showSuccess } from "../lib/toast";
 import { deleteCard, updateCard } from "../api/cards";
 import type { Card, CardInput } from "../types";
 import { CardForm } from "./CardForm";
@@ -9,18 +10,17 @@ import { Modal } from "./Modal";
 
 export function CardItem({ card }: { card: Card }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [error, setError] = useState("");
 
   // Save new text (from the edit form), keep "known" as it is
   async function handleEdit(input: CardInput) {
     await updateCard(card.id, { ...input, known: card.known });
     setIsEditing(false);
     mutate("/api/cards");
+    showSuccess("Card saved");
   }
 
   // The checkbox: send the current text together with the new "known"
   async function handleToggleKnown() {
-    setError("");
     try {
       await updateCard(card.id, {
         question: card.question,
@@ -29,8 +29,9 @@ export function CardItem({ card }: { card: Card }) {
         known: !card.known,
       });
       mutate("/api/cards");
+      showSuccess(card.known ? "Marked as not known" : "Marked as known");
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     }
   }
 
@@ -47,12 +48,12 @@ export function CardItem({ card }: { card: Card }) {
     });
     if (!result.isConfirmed) return;
 
-    setError("");
     try {
       await deleteCard(card.id);
       mutate("/api/cards");
+      showSuccess("Card deleted");
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     }
   }
 
@@ -100,12 +101,6 @@ export function CardItem({ card }: { card: Card }) {
         />
         Known
       </label>
-
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
-          {error}
-        </p>
-      )}
 
       {isEditing && (
         <Modal onClose={() => setIsEditing(false)}>

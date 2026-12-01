@@ -4,6 +4,7 @@ import { createCard } from "../api/cards";
 import { CardForm } from "../components/CardForm";
 import { CardList } from "../components/CardList";
 import type { CardInput } from "../types";
+import { showSuccess } from "../lib/toast";
 
 export function HomePage() {
   const { data: session } = authClient.useSession();
@@ -11,6 +12,7 @@ export function HomePage() {
   async function handleAdd(input: CardInput) {
     await createCard(input);
     mutate("/api/cards"); // load the list again, so the new card appears
+    showSuccess("Card added");
   }
 
   return (
