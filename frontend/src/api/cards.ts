@@ -16,7 +16,6 @@ async function checkResponse(response: Response) {
   }
 }
 
-// Used by SWR to load the cards: useSWR("/api/cards", fetchCards)
 export async function fetchCards(url: string): Promise<Card[]> {
   const response = await fetch(url);
   await checkResponse(response);
@@ -33,7 +32,6 @@ export async function createCard(input: CardInput): Promise<Card> {
   return response.json();
 }
 
-// PUT replaces all four fields: question, answer, topic and known
 export async function updateCard(
   id: string,
   card: CardInput & { known: boolean },
@@ -52,8 +50,6 @@ export async function deleteCard(id: string): Promise<void> {
   await checkResponse(response);
 }
 
-// Load every card list again (all of them, also the filtered ones like
-// "/api/cards?known=false"), e.g. after adding, editing or deleting a card
 export function reloadCards() {
   mutate((key) => typeof key === "string" && key.startsWith("/api/cards"));
 }
