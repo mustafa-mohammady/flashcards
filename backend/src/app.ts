@@ -1,12 +1,24 @@
 import express, { type NextFunction, type Request, type Response } from "express";
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./lib/auth.js";
+import { requireAuth } from "./middleware/requireAuth.js";
 
 export const app = express();
+
+// Better Auth handles all /api/auth/... routes (GitHub login, callback, logout).
+// It must come before express.json(), because it reads the body itself.
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Read JSON request bodies (req.body)
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
+});
+
+// The logged-in user (401 when not logged in)
+app.get("/api/me", requireAuth, (req, res) => {
+  res.json(res.locals.user);
 });
 
 // Any route that does not exist

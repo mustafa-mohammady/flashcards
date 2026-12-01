@@ -1,11 +1,23 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 
-describe("App", () => {
-  it("shows the app title", () => {
-    render(<App />);
+// No backend in tests: pretend nobody is logged in
+vi.mock("./lib/authClient", () => ({
+  authClient: {
+    useSession: () => ({ data: null, isPending: false, error: null }),
+  },
+}));
 
-    expect(screen.getByRole("heading", { name: "Flashcards" })).toBeInTheDocument();
+describe("App", () => {
+  it("shows the GitHub login button when nobody is logged in", () => {
+    render(
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: /log in with github/i })).toBeInTheDocument();
   });
 });

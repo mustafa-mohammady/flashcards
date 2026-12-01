@@ -1,8 +1,29 @@
+import { Navigate, Route, Routes } from "react-router";
+import { authClient } from "./lib/authClient";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
+
 function App() {
+  const { error } = authClient.useSession();
+
+  // The backend cannot be reached: say so, instead of showing the login button
+  if (error) {
+    return (
+      <p role="alert" className="p-8 text-center text-red-600">
+        Can't reach the server. Is the backend running?
+      </p>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-slate-50 p-8 text-center">
-      <h1 className="text-3xl font-bold text-slate-900">Flashcards</h1>
-    </main>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<HomePage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" />} />
+    </Routes>
   );
 }
 
