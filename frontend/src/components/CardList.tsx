@@ -31,7 +31,7 @@ export function CardList() {
   if (!cards || cards.length === 0) {
     return (
       <p className="text-center text-slate-500">
-        No cards yet. Add your first card above.
+        No cards yet. Click "Create card" to add your first one.
       </p>
     );
   }
