@@ -98,3 +98,23 @@ export async function updateCard(req: Request, res: Response) {
 
   res.json(toCardResponse(card));
 }
+
+// DELETE /api/cards/:id: delete one card of the logged-in user
+export async function deleteCard(req: Request, res: Response) {
+  // Not a valid id: 404, like a card that does not exist
+  if (!isValidObjectId(req.params.id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  // Only deletes the card if it belongs to the logged-in user
+  const card = await Card.findOneAndDelete({ _id: req.params.id, owner: res.locals.user.id });
+
+  // Card does not exist, or belongs to another user: 404 (never 403)
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  res.status(204).end(); // 204 = success, without a body
+}

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { createCard, listCards, updateCard } from "../controller/cards.js";
+import { createCard, deleteCard, listCards, updateCard } from "../controller/cards.js";
 
 export const cardsRouter = Router();
 
@@ -8,3 +8,4 @@ export const cardsRouter = Router();
 cardsRouter.get("/", requireAuth, listCards);
 cardsRouter.post("/", requireAuth, createCard);
 cardsRouter.put("/:id", requireAuth, updateCard);
+cardsRouter.delete("/:id", requireAuth, deleteCard);

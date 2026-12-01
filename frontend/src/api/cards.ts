@@ -38,3 +38,8 @@ export async function updateCard(
   await checkResponse(response);
   return response.json();
 }
+
+export async function deleteCard(id: string): Promise<void> {
+  const response = await fetch(`/api/cards/${id}`, { method: "DELETE" });
+  await checkResponse(response);
+}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { mutate } from "swr";
-import { updateCard } from "../api/cards";
+import { deleteCard, updateCard } from "../api/cards";
 import type { Card, CardInput } from "../types";
 import { CardForm } from "./CardForm";
 
@@ -25,6 +25,17 @@ export function CardItem({ card }: { card: Card }) {
         topic: card.topic,
         known: !card.known,
       });
+      mutate("/api/cards");
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this card?")) return;
+    setError("");
+    try {
+      await deleteCard(card.id);
       mutate("/api/cards");
     } catch (err) {
       setError((err as Error).message);
@@ -77,6 +88,9 @@ export function CardItem({ card }: { card: Card }) {
           className="text-indigo-600 hover:underline"
         >
           Edit
+        </button>
+        <button onClick={handleDelete} className="text-red-600 hover:underline">
+          Delete
         </button>
       </div>
 
