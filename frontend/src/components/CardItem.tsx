@@ -29,7 +29,6 @@ export function CardItem({ card }: { card: Card }) {
         known: !card.known,
       });
       mutate("/api/cards");
-      toast.success(card.known ? "Marked as not known" : "Marked as known");
     } catch (err) {
       toast.error((err as Error).message);
       mutate("/api/cards"); // reload, e.g. if the card was deleted somewhere else
