@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { mutate } from "swr";
+import Swal from "sweetalert2";
 import { deleteCard, updateCard } from "../api/cards";
 import type { Card, CardInput } from "../types";
 import { CardForm } from "./CardForm";
@@ -34,7 +35,18 @@ export function CardItem({ card }: { card: Card }) {
   }
 
   async function handleDelete() {
-    if (!window.confirm("Delete this card?")) return;
+    // Ask first. Swal.fire waits until the user clicks a button.
+    const result = await Swal.fire({
+      title: "Delete this card?",
+      text: "You can't undo this.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Delete",
+      cancelButtonText: "Cancel",
+      confirmButtonColor: "#dc2626", // red
+    });
+    if (!result.isConfirmed) return;
+
     setError("");
     try {
       await deleteCard(card.id);
