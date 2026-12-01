@@ -3,6 +3,7 @@ import { authClient } from "./lib/authClient";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
+import { PracticePage } from "./pages/PracticePage";
 
 function App() {
   const { error } = authClient.useSession();
@@ -21,6 +22,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<HomePage />} />
+        <Route path="/practice" element={<PracticePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
