@@ -39,43 +39,50 @@ export function CardForm({
     }
   }
 
+  // fieldset + legend: the label sits on the border of the box
+  const fieldsetClass =
+    "rounded-lg border border-slate-300 px-3 pb-2 focus-within:border-indigo-500";
+  const legendClass = "px-1 text-xs font-medium text-slate-600";
   const inputClass =
-    "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+    "w-full bg-transparent text-sm text-slate-900 outline-none";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
+      className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
       <h2 className="font-semibold text-slate-900">{title}</h2>
 
-      <label className="block text-sm text-slate-700">
-        Question
+      <fieldset className={fieldsetClass}>
+        <legend className={legendClass}>Question</legend>
         <input
+          aria-label="Question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           className={inputClass}
         />
-      </label>
+      </fieldset>
 
-      <label className="block text-sm text-slate-700">
-        Answer
+      <fieldset className={fieldsetClass}>
+        <legend className={legendClass}>Answer</legend>
         <textarea
+          aria-label="Answer"
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           rows={2}
-          className={inputClass}
+          className={`${inputClass} resize-none`}
         />
-      </label>
+      </fieldset>
 
-      <label className="block text-sm text-slate-700">
-        Topic (optional)
+      <fieldset className={fieldsetClass}>
+        <legend className={legendClass}>Topic (optional)</legend>
         <input
+          aria-label="Topic"
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           className={inputClass}
         />
-      </label>
+      </fieldset>
 
       {error && (
         <p role="alert" className="text-sm text-red-600">
