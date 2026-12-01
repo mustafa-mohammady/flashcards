@@ -1,7 +1,17 @@
+import useSWR from "swr";
 import { authClient } from "../lib/authClient";
+import { createCard, fetchCards } from "../api/cards";
+import { CardForm } from "../components/CardForm";
+import type { CardInput } from "../types";
 
 export function HomePage() {
   const { data: session } = authClient.useSession();
+  const { data: cards, mutate } = useSWR("/api/cards", fetchCards);
+
+  async function handleAdd(input: CardInput) {
+    await createCard(input);
+    mutate(); // load the list again, so the new card appears
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -20,8 +30,17 @@ export function HomePage() {
         </div>
       </header>
 
-      <main className="py-16 text-center text-slate-500">
-        Your cards will appear here.
+      <main className="mx-auto max-w-2xl space-y-6 p-6">
+        <CardForm onSubmit={handleAdd} />
+
+        <ul className="space-y-3">
+          {cards?.map((card) => (
+            <li key={card.id} className="rounded-xl bg-white p-4 shadow-sm">
+              <p className="font-semibold text-slate-900">{card.question}</p>
+              <p className="mt-1 text-slate-600">{card.answer}</p>
+            </li>
+          ))}
+        </ul>
       </main>
     </div>
   );

@@ -5,7 +5,8 @@ import { GitHubIcon } from "../components/GitHubIcon";
 export function LoginPage() {
   const { data: session, isPending } = authClient.useSession();
 
-  if (isPending) return <p className="p-8 text-center text-slate-500">Loading…</p>;
+  if (isPending)
+    return <p className="p-8 text-center text-slate-500">Loading…</p>;
 
   // Already logged in? Go to the home page.
   if (session) return <Navigate to="/" />;

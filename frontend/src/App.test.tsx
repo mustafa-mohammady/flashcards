@@ -18,6 +18,8 @@ describe("App", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("button", { name: /log in with github/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /log in with github/i }),
+    ).toBeInTheDocument();
   });
 });

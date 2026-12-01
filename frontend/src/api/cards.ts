@@ -1,0 +1,26 @@
+import type { Card, CardInput } from "../types";
+
+// If the API answers with an error, throw it with the API's message
+async function checkResponse(response: Response) {
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? "Something went wrong");
+  }
+}
+
+// Used by SWR to load the cards: useSWR("/api/cards", fetchCards)
+export async function fetchCards(url: string): Promise<Card[]> {
+  const response = await fetch(url);
+  await checkResponse(response);
+  return response.json();
+}
+
+export async function createCard(input: CardInput): Promise<Card> {
+  const response = await fetch("/api/cards", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  await checkResponse(response);
+  return response.json();
+}
