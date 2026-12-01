@@ -10,12 +10,15 @@ afterEach(() => {
 
 describe("CardForm", () => {
   it("shows the error message when the API answers 400", async () => {
-    // No backend: fetch answers like the API does for an invalid card
+    // No backend: fetch answers 400, like the API does for an invalid card
     const fakeFetch = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ error: "Question is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({ error: "Invalid card (message from the API)" }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
     );
     vi.stubGlobal("fetch", fakeFetch);
 
@@ -29,14 +32,16 @@ describe("CardForm", () => {
       />,
     );
 
+    // A card that passes the checks in the form, so it is sent to the API
+    await userEvent.type(screen.getByLabelText("Question"), "What is SWR?");
     await userEvent.type(
       screen.getByLabelText("Answer"),
-      "An answer without a question",
+      "A data fetching library",
     );
     await userEvent.click(screen.getByRole("button", { name: "Add card" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Question is required",
+      "Invalid card (message from the API)",
     );
     expect(fakeFetch).toHaveBeenCalledWith(
       "/api/cards",

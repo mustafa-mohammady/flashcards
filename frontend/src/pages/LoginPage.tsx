@@ -12,7 +12,6 @@ export function LoginPage() {
   if (session) return <Navigate to="/" />;
 
   function handleLogin() {
-    // Sends the user to GitHub, and back to our home page afterwards
     authClient.signIn.social({ provider: "github", callbackURL: "/" });
   }
 

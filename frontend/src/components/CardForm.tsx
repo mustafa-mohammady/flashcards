@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { CardInput } from "../types";
 
 type CardFormProps = {
@@ -8,6 +8,21 @@ type CardFormProps = {
   onSubmit: (input: CardInput) => Promise<void>;
   onCancel?: () => void;
 };
+
+type Field = "question" | "answer" | "topic";
+
+// The same rules as the API. true = this field has a problem.
+function findProblems({
+  question,
+  answer,
+  topic,
+}: CardInput): Record<Field, boolean> {
+  return {
+    question: question.trim() === "" || question.trim().length > 200,
+    answer: answer.trim() === "" || answer.trim().length > 500,
+    topic: topic.trim().length > 40,
+  };
+}
 
 export function CardForm({
   title,
@@ -19,74 +34,96 @@ export function CardForm({
   const [question, setQuestion] = useState(initialValues?.question ?? "");
   const [answer, setAnswer] = useState(initialValues?.answer ?? "");
   const [topic, setTopic] = useState(initialValues?.topic ?? "");
-  const [error, setError] = useState("");
+  // Which fields the user has typed in (only those get a red or green border)
+  const [touched, setTouched] = useState({
+    question: false,
+    answer: false,
+    topic: false,
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [apiError, setApiError] = useState("");
+
+  // Checked again on every render, so while you type
+  const problems = findProblems({ question, answer, topic });
+  const hasProblems = problems.question || problems.answer || problems.topic;
+
+  // "error" (red), "success" (green) or "neutral" (not typed in yet)
+  function statusOf(field: Field, value: string) {
+    if (!touched[field] && !submitted) return "neutral";
+    if (problems[field]) return "error";
+    if (field === "topic" && value.trim() === "") return "neutral"; // empty topic is fine
+    return "success";
+  }
+
+  function touch(field: Field) {
+    setTouched((current) => ({ ...current, [field]: true }));
+  }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setError("");
+    setSubmitted(true);
+    setApiError("");
+    if (hasProblems) return; // the red fields show what is wrong
 
     try {
       await onSubmit({ question, answer, topic });
-      // A new card was added: empty the form for the next one
-      if (!initialValues) {
-        setQuestion("");
-        setAnswer("");
-        setTopic("");
-      }
     } catch (err) {
       // Show the message from the API, e.g. "Question is required"
-      setError((err as Error).message);
+      setApiError((err as Error).message);
     }
   }
 
-  // fieldset + legend: the label sits on the border of the box
-  const fieldsetClass =
-    "rounded-lg border border-slate-300 px-3 pb-2 focus-within:border-indigo-500";
-  const legendClass = "px-1 text-xs font-medium text-slate-600";
   const inputClass =
     "w-full bg-transparent text-sm text-slate-900 outline-none";
 
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="space-y-4 rounded-xl bg-white p-5 shadow-sm"
     >
       <h2 className="font-semibold text-slate-900">{title}</h2>
 
-      <fieldset className={fieldsetClass}>
-        <legend className={legendClass}>Question</legend>
+      <FormField label="Question" status={statusOf("question", question)}>
         <input
           aria-label="Question"
           value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          onChange={(e) => {
+            setQuestion(e.target.value);
+            touch("question");
+          }}
           className={inputClass}
         />
-      </fieldset>
+      </FormField>
 
-      <fieldset className={fieldsetClass}>
-        <legend className={legendClass}>Answer</legend>
+      <FormField label="Answer" status={statusOf("answer", answer)}>
         <textarea
           aria-label="Answer"
           value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
+          onChange={(e) => {
+            setAnswer(e.target.value);
+            touch("answer");
+          }}
           rows={2}
           className={`${inputClass} resize-none`}
         />
-      </fieldset>
+      </FormField>
 
-      <fieldset className={fieldsetClass}>
-        <legend className={legendClass}>Topic (optional)</legend>
+      <FormField label="Topic (optional)" status={statusOf("topic", topic)}>
         <input
           aria-label="Topic"
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
+          onChange={(e) => {
+            setTopic(e.target.value);
+            touch("topic");
+          }}
           className={inputClass}
         />
-      </fieldset>
+      </FormField>
 
-      {error && (
+      {apiError && (
         <p role="alert" className="text-sm text-red-600">
-          {error}
+          {apiError}
         </p>
       )}
 
@@ -108,5 +145,37 @@ export function CardForm({
         )}
       </div>
     </form>
+  );
+}
+
+// fieldset + legend: the label sits on the border of the box.
+// The border is red for an error and green when the field is fine.
+const statusClasses = {
+  neutral: {
+    box: "border-slate-300 focus-within:border-indigo-500",
+    label: "text-slate-600",
+  },
+  error: { box: "border-red-500", label: "text-red-600" },
+  success: { box: "border-emerald-500", label: "text-emerald-700" },
+};
+
+type FormFieldProps = {
+  label: string;
+  status: "neutral" | "error" | "success";
+  children: ReactNode;
+};
+
+function FormField({ label, status, children }: FormFieldProps) {
+  return (
+    <fieldset
+      className={`rounded-lg border px-3 pb-2 ${statusClasses[status].box}`}
+    >
+      <legend
+        className={`px-1 text-xs font-medium ${statusClasses[status].label}`}
+      >
+        {label}
+      </legend>
+      {children}
+    </fieldset>
   );
 }

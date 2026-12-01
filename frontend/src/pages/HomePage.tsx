@@ -13,8 +13,8 @@ export function HomePage() {
 
   async function handleCreate(input: CardInput) {
     await createCard(input);
-    setIsCreating(false); // close the modal
-    mutate("/api/cards"); // load the list again, so the new card appears
+    setIsCreating(false);
+    mutate("/api/cards");
     toast.success("Card created");
   }
 
