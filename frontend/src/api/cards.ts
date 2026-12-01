@@ -3,6 +3,13 @@ import type { Card, CardInput } from "../types";
 
 // If the API answers with an error, throw it with the API's message
 async function checkResponse(response: Response) {
+  // 401: the session has ended (e.g. expired while the page was open).
+  // Go to the login page with a short message instead of showing a broken list.
+  if (response.status === 401) {
+    window.location.assign("/login?expired=1");
+    throw new Error("Your session has ended. Please log in again.");
+  }
+
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.error ?? "Something went wrong");

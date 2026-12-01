@@ -1,9 +1,12 @@
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { authClient } from "../lib/authClient";
 import { GitHubIcon } from "../components/GitHubIcon";
 
 export function LoginPage() {
   const { data: session, isPending } = authClient.useSession();
+  // /login?expired=1 means: the session ended while the page was open
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
 
   if (isPending)
     return <p className="p-8 text-center text-slate-500">Loading…</p>;
@@ -22,6 +25,15 @@ export function LoginPage() {
         <p className="mt-2 mb-8 text-sm text-slate-500">
           Create cards, practice, track what you know.
         </p>
+
+        {sessionExpired && (
+          <p
+            role="alert"
+            className="mb-6 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800"
+          >
+            Your session has ended. Please log in again.
+          </p>
+        )}
 
         <button
           type="button"
