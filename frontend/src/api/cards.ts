@@ -1,3 +1,4 @@
+import { mutate } from "swr";
 import type { Card, CardInput } from "../types";
 
 // If the API answers with an error, throw it with the API's message
@@ -42,4 +43,10 @@ export async function updateCard(
 export async function deleteCard(id: string): Promise<void> {
   const response = await fetch(`/api/cards/${id}`, { method: "DELETE" });
   await checkResponse(response);
+}
+
+// Load every card list again (all of them, also the filtered ones like
+// "/api/cards?known=false"), e.g. after adding, editing or deleting a card
+export function reloadCards() {
+  mutate((key) => typeof key === "string" && key.startsWith("/api/cards"));
 }

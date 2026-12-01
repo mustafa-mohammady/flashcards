@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { mutate } from "swr";
 import { toast } from "sonner";
-import { deleteCard, updateCard } from "../api/cards";
+import { deleteCard, updateCard, reloadCards } from "../api/cards";
 import type { Card, CardInput } from "../types";
 import { CardForm } from "./CardForm";
 import { PencilIcon, TrashIcon } from "./Icons";
@@ -15,7 +14,7 @@ export function CardItem({ card }: { card: Card }) {
   async function handleEdit(input: CardInput) {
     await updateCard(card.id, { ...input, known: card.known });
     setIsEditing(false);
-    mutate("/api/cards");
+    reloadCards();
     toast.success("Card saved");
   }
 
@@ -28,10 +27,10 @@ export function CardItem({ card }: { card: Card }) {
         topic: card.topic,
         known: !card.known,
       });
-      mutate("/api/cards");
+      reloadCards();
     } catch (err) {
       toast.error((err as Error).message);
-      mutate("/api/cards"); // reload, e.g. if the card was deleted somewhere else
+      reloadCards(); // reload, e.g. if the card was deleted somewhere else
     }
   }
 
@@ -40,11 +39,11 @@ export function CardItem({ card }: { card: Card }) {
     setIsConfirmingDelete(false);
     try {
       await deleteCard(card.id);
-      mutate("/api/cards");
+      reloadCards();
       toast.success("Card deleted");
     } catch (err) {
       toast.error((err as Error).message);
-      mutate("/api/cards"); // reload, e.g. if the card was deleted somewhere else
+      reloadCards(); // reload, e.g. if the card was deleted somewhere else
     }
   }
 

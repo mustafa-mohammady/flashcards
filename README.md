@@ -35,6 +35,40 @@ npm run dev
 
 Open http://localhost:5173. Vite forwards every `/api` request to the backend.
 
+## API
+
+All errors have the shape `{ "error": "message" }`. A card looks like this (without `_id`, `__v` and the owner):
+
+```json
+{
+  "id": "6740c1f0a1b2c3d4e5f60718",
+  "question": "What does CORS stand for?",
+  "answer": "Cross-Origin Resource Sharing",
+  "topic": "web",
+  "known": false
+}
+```
+
+| Route | Request body | Success | Errors |
+| --- | --- | --- | --- |
+| `GET /api/health` | | 200 `{ "status": "ok" }` | |
+| `GET /api/me` | | 200 the user | 401 not logged in |
+| `GET /api/cards` | | 200 array of your cards | 400 invalid filter, 401 |
+| `POST /api/cards` | `{ question, answer, topic? }` | 201 the new card, `known` is false | 400 invalid, 401 |
+| `PUT /api/cards/:id` | `{ question, answer, topic, known }` | 200 the updated card | 400 invalid, 401, 404 |
+| `DELETE /api/cards/:id` | | 204 without body | 401, 404 |
+
+### Filters for `GET /api/cards`
+
+Both are optional and can be combined, for example `GET /api/cards?known=false&topic=web`.
+
+| Query parameter | Values | Meaning |
+| --- | --- | --- |
+| `known` | `true` or `false` | only known / only not known cards. Any other value answers 400 |
+| `topic` | text, e.g. `web` | only cards with exactly this topic. Empty means all topics |
+
+The login routes (`/api/auth/...`: GitHub login, callback, logout) come from Better Auth.
+
 ## Tests
 
 ```bash

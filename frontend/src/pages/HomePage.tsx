@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { mutate } from "swr";
 import { toast } from "sonner";
-import { createCard } from "../api/cards";
+import { createCard, reloadCards } from "../api/cards";
 import { CardForm } from "../components/CardForm";
 import { CardList } from "../components/CardList";
 import { Header } from "../components/Header";
@@ -14,7 +13,7 @@ export function HomePage() {
   async function handleCreate(input: CardInput) {
     await createCard(input);
     setIsCreating(false);
-    mutate("/api/cards");
+    reloadCards();
     toast.success("Card created");
   }
 

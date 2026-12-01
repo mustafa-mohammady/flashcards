@@ -1,8 +1,8 @@
 import { useState } from "react";
-import useSWR, { mutate } from "swr";
+import useSWR from "swr";
 import { toast } from "sonner";
 import { Link } from "react-router";
-import { fetchCards, updateCard } from "../api/cards";
+import { fetchCards, updateCard, reloadCards } from "../api/cards";
 import { Header } from "../components/Header";
 import type { Card } from "../types";
 
@@ -86,7 +86,7 @@ function PracticeSession({ cards }: { cards: Card[] }) {
         topic: card.topic,
         known,
       });
-      mutate("/api/cards");
+      reloadCards();
       setShowAnswer(false);
       setIndex(index + 1);
     } catch (err) {
