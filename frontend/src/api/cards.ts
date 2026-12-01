@@ -24,3 +24,17 @@ export async function createCard(input: CardInput): Promise<Card> {
   await checkResponse(response);
   return response.json();
 }
+
+// PUT replaces all four fields: question, answer, topic and known
+export async function updateCard(
+  id: string,
+  card: CardInput & { known: boolean },
+): Promise<Card> {
+  const response = await fetch(`/api/cards/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(card),
+  });
+  await checkResponse(response);
+  return response.json();
+}

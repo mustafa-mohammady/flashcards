@@ -9,8 +9,6 @@ const db = client.db();
 export const auth = betterAuth({
   // Users and login sessions are saved in MongoDB
   database: mongodbAdapter(db, { client }),
-
-  // Login with GitHub (keys are in .env)
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID!,

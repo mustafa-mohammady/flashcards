@@ -2,13 +2,23 @@ import { useState } from "react";
 import type { CardInput } from "../types";
 
 type CardFormProps = {
+  title: string;
+  submitLabel: string;
+  initialValues?: CardInput; // filled in when editing a card
   onSubmit: (input: CardInput) => Promise<void>;
+  onCancel?: () => void;
 };
 
-export function CardForm({ onSubmit }: CardFormProps) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [topic, setTopic] = useState("");
+export function CardForm({
+  title,
+  submitLabel,
+  initialValues,
+  onSubmit,
+  onCancel,
+}: CardFormProps) {
+  const [question, setQuestion] = useState(initialValues?.question ?? "");
+  const [answer, setAnswer] = useState(initialValues?.answer ?? "");
+  const [topic, setTopic] = useState(initialValues?.topic ?? "");
   const [error, setError] = useState("");
 
   async function handleSubmit(event: React.FormEvent) {
@@ -17,10 +27,12 @@ export function CardForm({ onSubmit }: CardFormProps) {
 
     try {
       await onSubmit({ question, answer, topic });
-      // Saved: empty the form for the next card
-      setQuestion("");
-      setAnswer("");
-      setTopic("");
+      // A new card was added: empty the form for the next one
+      if (!initialValues) {
+        setQuestion("");
+        setAnswer("");
+        setTopic("");
+      }
     } catch (err) {
       // Show the message from the API, e.g. "Question is required"
       setError((err as Error).message);
@@ -35,7 +47,7 @@ export function CardForm({ onSubmit }: CardFormProps) {
       onSubmit={handleSubmit}
       className="space-y-3 rounded-xl bg-white p-5 shadow-sm"
     >
-      <h2 className="font-semibold text-slate-900">Add a card</h2>
+      <h2 className="font-semibold text-slate-900">{title}</h2>
 
       <label className="block text-sm text-slate-700">
         Question
@@ -71,12 +83,23 @@ export function CardForm({ onSubmit }: CardFormProps) {
         </p>
       )}
 
-      <button
-        type="submit"
-        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-      >
-        Add card
-      </button>
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+        >
+          {submitLabel}
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

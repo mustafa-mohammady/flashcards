@@ -31,7 +31,11 @@ export function HomePage() {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-6 p-6">
-        <CardForm onSubmit={handleAdd} />
+        <CardForm
+          title="Add a card"
+          submitLabel="Add card"
+          onSubmit={handleAdd}
+        />
         <CardList />
       </main>
     </div>
